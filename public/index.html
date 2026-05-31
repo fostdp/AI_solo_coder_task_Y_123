@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>电解水气泡管理模拟</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>电解水气泡管理模拟系统</h1>
+            <p class="subtitle">实时模拟电解槽内气泡成核、生长与脱离过程</p>
+        </header>
+
+        <div class="main-content">
+            <div class="simulation-panel">
+                <div class="canvas-container">
+                    <canvas id="simulationCanvas"></canvas>
+                </div>
+                <div class="stats-bar">
+                    <div class="stat-item">
+                        <span class="stat-label">气泡数量:</span>
+                        <span id="bubbleCount" class="stat-value">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">阳极覆盖率:</span>
+                        <span id="anodeCoverage" class="stat-value">0%</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">阴极覆盖率:</span>
+                        <span id="cathodeCoverage" class="stat-value">0%</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">两相流压降:</span>
+                        <span id="pressureDrop" class="stat-value">0 Pa</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="control-panel">
+                <div class="control-section">
+                    <h3>运行控制</h3>
+                    <div class="button-group">
+                        <button id="startBtn" class="btn btn-primary">开始模拟</button>
+                        <button id="pauseBtn" class="btn btn-secondary">暂停</button>
+                        <button id="resetBtn" class="btn btn-danger">重置</button>
+                    </div>
+                </div>
+
+                <div class="control-section">
+                    <h3>参数调节</h3>
+                    <div class="slider-group">
+                        <label for="currentDensity">电流密度 (A/m²)</label>
+                        <input type="range" id="currentDensity" min="100" max="5000" value="1000" step="50">
+                        <span id="currentDensityValue">1000</span>
+                    </div>
+                    <div class="slider-group">
+                        <label for="flowRate">电解液流速 (m/s)</label>
+                        <input type="range" id="flowRate" min="0.01" max="0.5" value="0.1" step="0.01">
+                        <span id="flowRateValue">0.10</span>
+                    </div>
+                    <div class="slider-group">
+                        <label for="nucleationRate">成核速率系数</label>
+                        <input type="range" id="nucleationRate" min="0.1" max="3" value="1" step="0.1">
+                        <span id="nucleationRateValue">1.0</span>
+                    </div>
+                    <div class="slider-group">
+                        <label for="contactAngle">接触角 (°) <span class="contact-hint" id="contactHint">(正常)</span></label>
+                        <input type="range" id="contactAngle" min="0" max="90" value="30" step="1">
+                        <span id="contactAngleValue">30</span>
+                    </div>
+                </div>
+
+                <div class="control-section">
+                    <h3>数据管理</h3>
+                    <button id="saveSnapshotBtn" class="btn btn-success">保存当前快照</button>
+                    <button id="loadSnapshotsBtn" class="btn btn-info">查看历史快照</button>
+                </div>
+
+                <div class="control-section">
+                    <h3>物理模型说明</h3>
+                    <div class="model-info">
+                        <p><strong>气泡成核:</strong> 接触角关联铺展系数模型</p>
+                        <p><strong>接触角 &lt; 10°:</strong> 超亲水-气膜形成</p>
+                        <p><strong>接触角 10°-30°:</strong> 亲水-多孔气泡群</p>
+                        <p><strong>接触角 &gt; 30°:</strong> 正常-球形气泡</p>
+                        <p><strong>脱离直径:</strong> 浮力+电流钉扎效应</p>
+                        <p><strong>压降计算:</strong> 均相流模型简化</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="snapshotModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>历史快照</h3>
+                    <span class="close">&times;</span>
+                </div>
+                <div class="modal-body">
+                    <div id="snapshotList" class="snapshot-list"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="models/PhysicsConfig.js"></script>
+    <script src="models/SpreadingCoefficientModel.js"></script>
+    <script src="models/NucleationDynamics.js"></script>
+    <script src="models/GrowthDynamics.js"></script>
+    <script src="models/DetachmentDynamics.js"></script>
+    <script src="simulation.js"></script>
+</body>
+</html>
